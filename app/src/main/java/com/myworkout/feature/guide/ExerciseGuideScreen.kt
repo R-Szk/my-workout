@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.myworkout.data.*
 import com.myworkout.ui.components.*
@@ -22,12 +23,17 @@ fun ExerciseGuideScreen(onRecord: ((ExerciseStepSet) -> Unit)? = null, hasActive
     BackHandler(onBack = onClose)
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val compact = maxHeight < 420.dp
+    val imageSide = (maxWidth - 42.dp).coerceAtLeast(0.dp) * (2.5f / 3.5f)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = if (compact) 4.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(if (compact) exercise.name else "トレーニングの動き", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             TextButton(onClick = onClose) { Text("戻る") }
+            if (compact) {
+                Spacer(Modifier.width(8.dp))
+                Text(exercise.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (!compact) {
+        Text("トレーニングの動き", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ExerciseSteps.all.forEachIndexed { index, item ->
                 FilterChip(selected == index, { selected = index }, { Text("${item.menu} · ${item.name}") })
@@ -35,13 +41,12 @@ fun ExerciseGuideScreen(onRecord: ((ExerciseStepSet) -> Unit)? = null, hasActive
         }
         Text(exercise.name, style = MaterialTheme.typography.titleLarge)
         }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().weight(1f, fill = false).height(imageSide), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ExerciseStepImages(exercise, Modifier.weight(2.5f).fillMaxHeight())
             Card(Modifier.weight(1f).fillMaxHeight()) {
                 BodyMap(exercise.muscles.associateWith { MuscleRole.PRIMARY }, Modifier.fillMaxSize().padding(6.dp), primaryColor = mainColor)
             }
         }
-        if (!compact) Text("1 → 2 → 3 → 2 → 1の順に切り替わります。表示時間は変更できます。", style = MaterialTheme.typography.bodySmall)
         if(onRecord != null) Button(onClick={onRecord(exercise)},modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)) { Text(if(hasActive) "トレーニングを再開" else "この種目から記録を始める") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             OutlinedButton(onClick = { selected-- }, enabled = selected > 0) { Text("前の種目") }

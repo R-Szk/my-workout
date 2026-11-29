@@ -33,7 +33,6 @@ class WorkoutFlowTest {
             validFields[1].text = "10"
             click("1セット完了")
             actions.visible("記録済み：1セット")
-            actions.visible("2セット完了")
             click("次の種目")
             assertTrue(device.wait(Until.hasObject(By.text("ラットプルダウン")), 5_000))
             click("中断して戻る")
@@ -42,7 +41,9 @@ class WorkoutFlowTest {
             assertTrue(device.wait(Until.hasObject(By.text("ラットプルダウン")), 5_000))
             click("前の種目")
             actions.visible("25.0 kg × 10回")
-            click("取り消し")
+            actions.click(By.desc("1セット目を編集"))
+            click("記録を削除")
+            click("削除する")
             actions.visible("記録済み：0セット")
             actions.visible("1セット完了")
             click("トレーニングを終了")

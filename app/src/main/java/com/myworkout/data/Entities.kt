@@ -45,7 +45,7 @@ data class RoutineWithExercises(
 )
 
 enum class SessionStatus { ACTIVE, PAUSED, COMPLETED }
-enum class ExerciseStatus { PENDING, SKIPPED }
+enum class ExerciseStatus { PENDING, SKIPPED, ENDED }
 
 @Entity(tableName = "workout_sessions", indices = [Index(value = ["activeSlot"], unique = true)])
 data class WorkoutSession(

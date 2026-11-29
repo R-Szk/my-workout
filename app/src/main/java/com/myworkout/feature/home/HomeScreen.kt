@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myworkout.data.*
 import com.myworkout.feature.catalog.CatalogState
@@ -20,7 +21,7 @@ import java.time.temporal.TemporalAdjusters
 
 @Composable
 fun HomeScreen(catalog: CatalogState, state: WorkoutUiState, model: WorkoutViewModel, retryCatalog: () -> Unit,
-               history: List<WorkoutHistory>, historyError: Boolean, retryHistory: () -> Unit, onOpenGuide: () -> Unit) {
+               history: List<WorkoutHistory>, historyError: Boolean, retryHistory: () -> Unit, onOpenGuide: () -> Unit, onOpenSettings: () -> Unit) {
     var selected by rememberSaveable { mutableLongStateOf(-1L) }
     var legacy by rememberSaveable { mutableStateOf(false) }
     val menus = (catalog as? CatalogState.Ready)?.let { if (legacy && it.legacyRoutines.isNotEmpty()) it.legacyRoutines else it.routines }.orEmpty()
@@ -41,9 +42,10 @@ fun HomeScreen(catalog: CatalogState, state: WorkoutUiState, model: WorkoutViewM
                 Text("MY WORKOUT",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
                 TextButton(onClick=onOpenGuide) { Text("動作を見る") }
                 TextButton(onClick={showHistory=true}) { Text("履歴") }
+                TextButton(onClick=onOpenSettings) { Text("設定") }
             } }
             item { Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Text("今日のトレーニング",style=MaterialTheme.typography.headlineLarge)
+                Text("今日のトレーニング",style=MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text("${today.monthValue}月${today.dayOfMonth}日 · 自分のペースで続けよう",color=MaterialTheme.colorScheme.onSurfaceVariant)
             } }
             item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -95,7 +97,7 @@ fun HomeScreen(catalog: CatalogState, state: WorkoutUiState, model: WorkoutViewM
                         Row(Modifier.fillMaxWidth().padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                             Text("${item.exercise.position+1}",style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                                Text("${item.exercise.position+1}. ${item.machine.name}",style=MaterialTheme.typography.titleMedium)
+                                Text(item.machine.name,style=MaterialTheme.typography.titleMedium)
                                 Text("${item.exercise.targetReps}回 × ${item.exercise.targetSets}セット",color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
                             }
                         }

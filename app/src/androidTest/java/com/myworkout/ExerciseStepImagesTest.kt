@@ -52,16 +52,18 @@ class ExerciseStepImagesTest {
             actions.visible("トレーニング開始")
         }
     }
-    @Test fun pingPongOrderAndCustomIntervalPersistAfterRecreation() {
+    @Test fun pingPongOrderIgnoresLegacyIntervalAfterRecreation() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val preferences=context.getSharedPreferences("exercise_image_playback",android.content.Context.MODE_PRIVATE)
         val old=preferences.all["interval_ms"] as? Long
-        preferences.edit().putLong("interval_ms",1000).commit()
+        preferences.edit().putLong("interval_ms",60000).commit()
         val device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());val actions=UiActions(device)
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 actions.click("動作を見る")
-                actions.visible("表示時間：1秒")
+                assertFalse(device.hasObject(By.text("表示時間：1秒")))
+                assertFalse((1..3).any { device.hasObject(By.text("$it / 3")) })
+                assertFalse(device.hasObject(By.textStartsWith("1 → 2 → 3")))
                 var bounds:android.graphics.Rect?=null
                 for (step in listOf(1,2,3,2,1)) {
                     val image=device.wait(Until.findObject(By.desc("プッシュアップ ステップ$step")),6000)
@@ -69,23 +71,29 @@ class ExerciseStepImagesTest {
                     if(bounds==null) bounds=image.visibleBounds else assertEquals(bounds,image.visibleBounds)
                     assertEquals(1,device.findObjects(By.descStartsWith("プッシュアップ ステップ")).size)
                 }
-                actions.click("表示時間：1秒")
-                actions.setText(By.clazz("android.widget.EditText").text("1"),"0")
-                actions.click("適用")
-                actions.visible("0.1〜60秒で入力してください。")
-                actions.setText(By.clazz("android.widget.EditText").text("0"),"0.5")
-                actions.click("適用")
-                actions.visible("表示時間：0.5秒")
-                assertEquals(500L,preferences.getLong("interval_ms",0))
+                assertFalse(device.hasObject(By.text("1枚の表示時間")))
                 scenario.recreate()
-                actions.visible("表示時間：0.5秒")
-                val output=InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
-                if(output!=null && InstrumentationRegistry.getArguments().getString("captureScreenshots")=="true") device.takeScreenshot(java.io.File(output,"steps-pingpong.png"))
+                actions.find(By.descStartsWith("プッシュアップ ステップ"))
+                assertFalse(device.hasObject(By.text("表示時間：1秒")))
             }
         } finally {
             if(old==null) preferences.edit().remove("interval_ms").commit() else preferences.edit().putLong("interval_ms",old).commit()
         }
     }
+    @Test fun expandedGuideShowsFormOnlyAfterTappingTheIllustration() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val actions = UiActions(device)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            actions.click("動作を見る")
+            assertFalse(device.hasObject(By.text("鍛える部位")))
+            actions.click(By.descStartsWith("プッシュアップ ステップ"))
+            actions.visible("鍛える部位")
+            actions.visible("注意するポイント")
+            actions.click("閉じる")
+            assertFalse(device.hasObject(By.text("鍛える部位")))
+        }
+    }
+
     @Test fun compactGuideKeepsImagesMusclesAndNavigationVisible() {
         val device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());val actions=UiActions(device)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->

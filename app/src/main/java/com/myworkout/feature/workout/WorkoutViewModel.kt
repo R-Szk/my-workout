@@ -69,14 +69,14 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
 
     fun move(delta: Int) = perform {
         val active = requireNotNull(mutableState.value.active)
-        controller.moveTo(active.session.id, active.session.currentPosition + delta)
+        controller.moveTo(active.session.id, active.session.currentPosition + delta, endCurrent = delta > 0)
     }
 
-    fun moveExercise(exerciseId: Long, delta: Int) = perform {
+    fun moveExercise(exerciseId: Long, targetExerciseId: Long) = perform {
         val active = requireNotNull(mutableState.value.active)
         val ids = active.exercises.map { it.exercise.id }.toMutableList()
         val from = ids.indexOf(exerciseId)
-        val to = from + delta
+        val to = ids.indexOf(targetExerciseId)
         require(from in ids.indices && to in ids.indices)
         val moved = ids.removeAt(from)
         ids.add(to, moved)
@@ -130,7 +130,10 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
         onSaved()
     }
 
-    fun undo(setId: Long) = perform { controller.undoSet(setId) }
+    fun deleteSet(setId: Long, onDeleted: () -> Unit) = perform {
+        controller.undoSet(setId)
+        onDeleted()
+    }
 
     fun finish() = perform {
         val id = requireNotNull(mutableState.value.active).session.id

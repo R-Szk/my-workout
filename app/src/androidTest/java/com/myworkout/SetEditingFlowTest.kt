@@ -47,13 +47,13 @@ class SetEditingFlowTest {
                 actions.setText(By.clazz("android.widget.EditText").text("0"), "17.5")
                 actions.click("変更を保存")
                 actions.visible("17.5 kg × 12回")
-                actions.visible("4セット完了")
+                actions.visible("記録済み：3セット")
                 val after = runBlocking { db.workoutSessionDao().records(before.first().sessionExerciseId) }
                 assertEquals(before.first().copy(weightKg = 17.5, reps = 12), after.first())
                 assertEquals(before.drop(1), after.drop(1))
                 scenario.recreate()
                 actions.visible("17.5 kg × 12回")
-                actions.visible("4セット完了")
+                actions.visible("記録済み：3セット")
             }
         } finally { session?.let { id -> runBlocking {
             controller.resume(id)

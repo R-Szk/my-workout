@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myworkout.domain.WorkoutSummary
 import com.myworkout.data.LoadType
@@ -24,7 +25,7 @@ fun WorkoutSummaryScreen(summary: WorkoutSummary, onHome: () -> Unit) {
         LazyColumn(Modifier.weight(1f).padding(horizontal=20.dp),verticalArrangement=Arrangement.spacedBy(16.dp),contentPadding=PaddingValues(vertical=20.dp)) {
             item { Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("WORKOUT COMPLETE",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelLarge)
-                Text("トレーニング完了",style=MaterialTheme.typography.headlineLarge)
+                Text("トレーニング完了",style=MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text("${summary.history.session.routineName} · ${started.format(DateTimeFormatter.ofPattern("M月d日 HH:mm"))}",color=MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("トレーニングを保存して終了しました。",style=MaterialTheme.typography.bodySmall)
             } }

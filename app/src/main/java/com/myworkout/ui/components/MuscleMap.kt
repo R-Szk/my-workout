@@ -84,9 +84,12 @@ fun MuscleMap(profile: VisualProfile?, modifier: Modifier = Modifier) {
 
 @Composable
 fun MuscleLegend(muscles: Map<Muscle, MuscleRole>) {
+    val lightSurface = MaterialTheme.colorScheme.surface.luminance() > .5f
+    val primaryText = if (lightSurface) Color(0xFF9C2828) else MainMuscleColor
+    val secondaryText = if (lightSurface) Color(0xFF884C00) else SecondaryMuscleColor
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text("● メイン：" + muscles.filterValues { it == MuscleRole.PRIMARY }.keys.joinToString("・") { it.label }.ifEmpty { "未設定" }, color = MainMuscleColor, style = MaterialTheme.typography.bodySmall)
-        Text("● 補助：" + muscles.filterValues { it == MuscleRole.SECONDARY }.keys.joinToString("・") { it.label }.ifEmpty { "なし／未設定" }, color = SecondaryMuscleColor, style = MaterialTheme.typography.bodySmall)
+        Text("● メイン：" + muscles.filterValues { it == MuscleRole.PRIMARY }.keys.joinToString("・") { it.label }.ifEmpty { "未設定" }, color = primaryText, style = MaterialTheme.typography.bodySmall)
+        Text("● 補助：" + muscles.filterValues { it == MuscleRole.SECONDARY }.keys.joinToString("・") { it.label }.ifEmpty { "なし／未設定" }, color = secondaryText, style = MaterialTheme.typography.bodySmall)
         Text("グレー：その他の部位。筋肉図は説明用です。", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

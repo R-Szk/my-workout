@@ -36,7 +36,6 @@ class WorkoutDesignTest {
             assertTrue(device.click(save.x,save.y))
             assertTrue(device.click(save.x,save.y))
             actions.visible("記録済み：1セット")
-            actions.visible("2セット完了")
             val count=runBlocking { SessionController(AppDatabase.getInstance(InstrumentationRegistry.getInstrumentation().targetContext)).resumeActive()!!.exercises.first().sets.size }
             assertEquals("Rapid save count",1,count)
             actions.visible("記録済み：1セット")

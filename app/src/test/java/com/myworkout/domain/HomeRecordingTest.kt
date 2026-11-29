@@ -61,6 +61,40 @@ class HomeRecordingTest {
         assertEquals(9,controller.resumeActive()!!.exercises[0].previous!!.reps)
         assertNull(controller.resumeActive()!!.exercises[0].previous!!.weightKg)
     }
+    @Test fun movingForwardAndReturningPreservesSetsAndReopensExercise() = runBlocking {
+        repo.prepareHome()
+        val session = controller.start(home().first().routine.id)
+        val first = controller.resumeActive()!!.exercises.first().exercise.id
+        val record = controller.completeSet(first, null, 8, "first")
+        repeat(2) {
+            controller.moveTo(session, 1, endCurrent = true)
+            val next = controller.resumeActive()!!
+            assertEquals(1, next.session.currentPosition)
+            assertEquals(ExerciseStatus.ENDED, next.exercises.first().exercise.status)
+            assertEquals(record, next.exercises.first().sets.single().id)
+            assertTrue(next.exercises[1].sets.isEmpty())
+            controller.moveTo(session, 0)
+            assertEquals(ExerciseStatus.PENDING, controller.resumeActive()!!.exercises.first().exercise.status)
+        }
+        controller.completeSet(first, null, 9, "second")
+        assertEquals(listOf(8, 9), controller.resumeActive()!!.exercises.first().sets.map { it.reps })
+    }
+
+    @Test fun skippingLastExerciseReopensThePreviousEndedExercise() = runBlocking {
+        repo.prepareHome()
+        val session = controller.start(home().first().routine.id)
+        controller.moveTo(session, 1)
+        val previous = controller.resumeActive()!!.exercises[1].exercise.id
+        controller.completeSet(previous, 2.0, 8)
+        controller.moveTo(session, 2, endCurrent = true)
+        val active = controller.resumeActive()!!
+        SessionExerciseEditor(db).skip(active.exercises[2].exercise.id)
+        val reopened = controller.resumeActive()!!
+        assertEquals(1, reopened.session.currentPosition)
+        assertEquals(ExerciseStatus.PENDING, reopened.exercises[1].exercise.status)
+        assertEquals(8, reopened.exercises[1].sets.single().reps)
+    }
+
     @Test fun homeDumbbellsRequirePositiveWeightAndStaySeparateFromGymHistory() = runBlocking {
         repo.prepareHome();val session=controller.start(home()[1].routine.id)
         controller.moveTo(session,1)

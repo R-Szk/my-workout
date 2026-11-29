@@ -15,9 +15,10 @@ import androidx.compose.ui.unit.dp
 import com.myworkout.data.SetRecord
 
 @Composable
-fun SetEditDialog(record: SetRecord, number: Int, busy: Boolean, error: String?, bodyweight: Boolean = false, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+fun SetEditDialog(record: SetRecord, number: Int, busy: Boolean, error: String?, bodyweight: Boolean = false, onDismiss: () -> Unit, onSave: (String, String) -> Unit, onDelete: () -> Unit) {
     var weight by rememberSaveable(record.id) { mutableStateOf(record.weightKg?.toString() ?: "") }
     var reps by rememberSaveable(record.id) { mutableStateOf(record.reps.toString()) }
+    var confirmDelete by rememberSaveable(record.id) { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     AlertDialog(
@@ -30,6 +31,13 @@ fun SetEditDialog(record: SetRecord, number: Int, busy: Boolean, error: String?,
                 OutlinedTextField(reps, { reps = it }, label = { Text("回数") }, singleLine = true,
                     enabled = !busy, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 if (error != null) Text(error, color = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.height(8.dp))
+                HorizontalDivider()
+                TextButton(
+                    onClick = { keyboard?.hide(); focus.clearFocus(); confirmDelete = true },
+                    enabled = !busy,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("記録を削除") }
             }
         },
         confirmButton = {
@@ -37,5 +45,15 @@ fun SetEditDialog(record: SetRecord, number: Int, busy: Boolean, error: String?,
                 modifier = Modifier.heightIn(min = 48.dp)) { Text(if (busy) "保存中…" else "変更を保存") }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("キャンセル") } },
+    )
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { if (!busy) confirmDelete = false },
+        title = { Text("セット記録を削除しますか？") },
+        text = { Text("このセットの記録が削除されます。") },
+        confirmButton = {
+            TextButton(onClick = { confirmDelete = false; onDelete() }, enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("削除する") }
+        },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }, enabled = !busy) { Text("キャンセル") } },
     )
 }

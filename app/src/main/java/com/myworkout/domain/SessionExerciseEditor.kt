@@ -31,7 +31,12 @@ class SessionExerciseEditor(private val database: AppDatabase) {
             val remaining = dao.exercises(session.id).filter { it.status != ExerciseStatus.SKIPPED }
             val next = remaining.firstOrNull { it.position > exercise.position }
                 ?: remaining.lastOrNull { it.position < exercise.position }
-            if (next != null) dao.updateSession(session.copy(currentPosition = next.position))
+            if (next != null) {
+                if (next.status == ExerciseStatus.ENDED) {
+                    dao.updateExercise(next.copy(status = ExerciseStatus.PENDING))
+                }
+                dao.updateSession(session.copy(currentPosition = next.position))
+            }
         }
     }
 

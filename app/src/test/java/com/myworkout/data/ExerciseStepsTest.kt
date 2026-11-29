@@ -13,6 +13,14 @@ class ExerciseStepsTest {
             assertEquals(exercise, ExerciseSteps.find("home.${exercise.id}"))
         }
     }
+    @Test fun allSixExercisesHaveFiveFormSections() {
+        assertEquals(ExerciseSteps.all.map { it.id }.toSet(), exerciseForms.keys)
+        exerciseForms.values.forEach { form ->
+            assertTrue(listOf(form.muscles, form.startingPosition, form.movement, form.breathing, form.precautions)
+                .all { it.isNotBlank() })
+        }
+    }
+
     @Test fun gymProfilesAndUnknownKeysNeverResolveToHomeStepImages() {
         assertNull(ExerciseSteps.find("lateral_raise"))
         assertNull(ExerciseSteps.find("preacher_curl"))

@@ -96,9 +96,19 @@ class SessionController(private val database: AppDatabase, private val now: () -
         dao.updateMachineVisual(exercise.machineId, key)
     }
 
-    suspend fun moveTo(sessionId: Long, position: Int) = database.withTransaction {
+    suspend fun moveTo(sessionId: Long, position: Int, endCurrent: Boolean = false) = database.withTransaction {
         val session = requireActive(sessionId)
-        require(position in dao.exercises(sessionId).indices) { "種目の位置が不正です。" }
+        val exercises = dao.exercises(sessionId)
+        require(position in exercises.indices) { "種目の位置が不正です。" }
+        if (position == session.currentPosition) return@withTransaction
+        val current = exercises[session.currentPosition]
+        val destination = exercises[position]
+        if (endCurrent && current.status == ExerciseStatus.PENDING) {
+            dao.updateExercise(current.copy(status = ExerciseStatus.ENDED))
+        }
+        if (destination.status == ExerciseStatus.ENDED) {
+            dao.updateExercise(destination.copy(status = ExerciseStatus.PENDING))
+        }
         dao.updateSession(session.copy(currentPosition = position))
     }
 

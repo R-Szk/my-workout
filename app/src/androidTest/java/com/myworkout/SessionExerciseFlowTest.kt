@@ -42,7 +42,9 @@ class SessionExerciseFlowTest {
                 SessionController(AppDatabase.getInstance(InstrumentationRegistry.getInstrumentation().targetContext)).resumeActive()!!.session.id
             }
             clickText("当日の種目を編集")
-            click(By.desc("2番目のラットプルダウンを上へ"))
+            val handle = actions.find(By.desc("2番目のラットプルダウンのドラッグハンドル")).visibleBounds
+            val target = actions.find(By.text("1. チェストプレス")).visibleBounds
+            assertTrue(device.drag(handle.centerX(), handle.centerY(), handle.centerX(), target.centerY(), 40))
             visible("1. ラットプルダウン")
             clickText("閉じる")
             visible("2 / 5種目")
@@ -71,7 +73,9 @@ class SessionExerciseFlowTest {
             click(By.desc("重量を増やす"))
             clickText("1セット完了")
             visible("記録済み：1セット")
-            clickText("取り消し")
+            actions.click(By.desc("1セット目を編集"))
+            clickText("記録を削除")
+            clickText("削除する")
             clickText("トレーニングを終了")
             clickText("終了する")
             visible("セットが未記録のため、記録を残さず終了しました。")

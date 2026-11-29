@@ -11,7 +11,7 @@ import com.myworkout.data.SetRecord
 import com.myworkout.data.displayText
 
 @Composable
-fun SetList(sets: List<SetRecord>, targetSets: Int, enabled: Boolean, onUndo: (Long) -> Unit, onEdit: (Long) -> Unit) {
+fun SetList(sets: List<SetRecord>, targetSets: Int, enabled: Boolean, onEdit: (Long) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("記録済み：${sets.size}セット", style = MaterialTheme.typography.titleMedium)
@@ -23,10 +23,9 @@ fun SetList(sets: List<SetRecord>, targetSets: Int, enabled: Boolean, onUndo: (L
                         Text("${index+1}セット目", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(record?.displayText() ?: "未完了", style = MaterialTheme.typography.bodyLarge)
                     }
-                    if (record != null) Column {
+                    if (record != null) {
                         TextButton(onClick = { onEdit(record.id) }, enabled = enabled,
                             modifier = Modifier.semantics { contentDescription = "${index+1}セット目を編集" }) { Text("編集") }
-                        TextButton(onClick = { onUndo(record.id) }, enabled = enabled) { Text("取り消し") }
                     }
                 }
                 if (index < maxOf(sets.size, targetSets.coerceIn(0,100))-1) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .3f))

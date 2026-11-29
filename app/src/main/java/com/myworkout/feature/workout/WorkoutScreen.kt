@@ -21,6 +21,7 @@ fun WorkoutScreen(state: WorkoutUiState, model: WorkoutViewModel) {
     val active = state.active ?: return
     val current = active.exercises[active.session.currentPosition]
     val exercise = current.exercise
+    val lastExercise = active.session.currentPosition == active.exercises.lastIndex
     val stepImages = ExerciseSteps.find(exercise.visualKey)
     val profile = VisualCatalog.resolve(exercise)
     val bodyweight = VisualCatalog.loadTypeFor(exercise) == LoadType.BODYWEIGHT
@@ -72,6 +73,13 @@ fun WorkoutScreen(state: WorkoutUiState, model: WorkoutViewModel) {
                 } else MuscleMap(profile, Modifier.weight(1f).fillMaxHeight())
             }
             Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val inputFields: @Composable () -> Unit = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (!bodyweight) QuantityStepper(weight, { weight = it }, true, !state.busy && !skipped, Modifier.weight(1f), profile?.loadType == LoadType.ASSISTANCE)
+                        QuantityStepper(reps, { reps = it }, false, !state.busy && !skipped, Modifier.weight(1f))
+                    }
+                }
+                if (tiny) inputFields()
                 if(tiny) TextButton(onClick={keyboard?.hide();focus.clearFocus();showQueue=true},enabled=!state.busy) { Text("当日の種目を編集") }
                 if (options.size > 1) Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
@@ -92,28 +100,39 @@ fun WorkoutScreen(state: WorkoutUiState, model: WorkoutViewModel) {
                     }
                 }
                 if (exercise.notes.isNotBlank()) Text(exercise.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!bodyweight) QuantityStepper(weight, { weight = it }, true, !state.busy && !skipped, Modifier.weight(1f), profile?.loadType == LoadType.ASSISTANCE)
-                    QuantityStepper(reps, { reps = it }, false, !state.busy && !skipped, Modifier.weight(1f))
-                }
+                if (!tiny) inputFields()
                 if (stepImages != null && !bodyweight) Text("重量はダンベル1個分です。", style = MaterialTheme.typography.labelSmall)
                 if (state.error != null) Text(state.error, color = MaterialTheme.colorScheme.error)
                 Text("目標：${exercise.targetReps}回 × ${exercise.targetSets}セット", style = MaterialTheme.typography.labelLarge)
-                SetList(current.sets, exercise.targetSets, !state.busy, model::undo, onEdit = { model.clearError(); editingSetId = it })
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    OutlinedButton(onClick = { model.move(-1) }, enabled = !state.busy && active.session.currentPosition>0) { Text("前の種目") }
-                    OutlinedButton(onClick = { model.move(1) }, enabled = !state.busy && active.session.currentPosition<active.exercises.lastIndex) { Text("次の種目") }
-                }
+                SetList(current.sets, exercise.targetSets, !state.busy, onEdit = { model.clearError(); editingSetId = it })
                 OutlinedButton(onClick = model::pause, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("中断して戻る") }
-                TextButton(onClick = { confirmFinish = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("トレーニングを終了") }
+                if (!lastExercise) TextButton(onClick = { confirmFinish = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text("トレーニングを終了") }
                 Spacer(Modifier.height(8.dp))
             }
-            key(exercise.id, current.sets.size, state.busy) {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                Button(onClick = { keyboard?.hide();focus.clearFocus();model.completeSet(exercise.id,weight,reps,requestId) }, enabled = canSave, modifier = Modifier.fillMaxWidth().padding(vertical = if(tiny) 4.dp else 8.dp).heightIn(min = 56.dp)) {
-                    Text(saveLabel, style = MaterialTheme.typography.titleMedium)
+            Column {
+                key(exercise.id, current.sets.size, state.busy) {
+                    Button(
+                        onClick = { keyboard?.hide(); focus.clearFocus(); model.completeSet(exercise.id, weight, reps, requestId) },
+                        enabled = canSave,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = if (tiny) 48.dp else 56.dp),
+                    ) { Text(saveLabel, style = MaterialTheme.typography.titleMedium) }
                 }
-            }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { keyboard?.hide(); focus.clearFocus(); model.move(-1) },
+                        enabled = !state.busy && active.session.currentPosition > 0,
+                        modifier = Modifier.weight(1f),
+                    ) { Text("前の種目") }
+                    OutlinedButton(
+                        onClick = {
+                            keyboard?.hide()
+                            focus.clearFocus()
+                            if (lastExercise) confirmFinish = true else model.move(1)
+                        },
+                        enabled = !state.busy,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(if (lastExercise) "ワークアウト終了" else "次の種目") }
+                }
             }
         }
     }
@@ -123,7 +142,8 @@ fun WorkoutScreen(state: WorkoutUiState, model: WorkoutViewModel) {
             onSave = { weightValue, repsValue ->
                 keyboard?.hide(); focus.clearFocus()
                 model.updateSet(record.id, weightValue, repsValue) { editingSetId = null }
-            })
+            },
+            onDelete = { model.deleteSet(record.id) { editingSetId = null } })
     }
     if (showQueue) ExerciseQueueSheet(state,model,onDismiss = { showQueue = false })
     if (showChoice) AlertDialog(

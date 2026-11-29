@@ -29,7 +29,7 @@ class HomeRecordingFlowTest {
                 assertEquals(1,device.findObjects(By.clazz("android.widget.EditText")).size)
                 actions.setText(By.clazz("android.widget.EditText"),"8")
                 actions.click("1セット完了")
-                actions.visible("2セット完了")
+                actions.visible("記録済み：1セット")
                 created=runBlocking { controller.resumeActive()!!.session.id }
                 actions.click(By.desc("1セット目を編集"))
                 // Query within the edit dialog: Android may expose the background screen too.
@@ -75,7 +75,7 @@ class HomeRecordingFlowTest {
                 actions.visible("重量は0より大きい数値、回数は1以上の整数を入力してください。")
                 actions.setText(By.clazz("android.widget.EditText").text("0"),"5")
                 actions.click("1セット完了")
-                actions.visible("2セット完了")
+                actions.visible("記録済み：1セット")
                 actions.click("中断して戻る")
                 actions.click("動作を見る")
                 actions.click("トレーニングを再開")
