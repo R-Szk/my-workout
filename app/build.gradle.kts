@@ -5,20 +5,15 @@ plugins {
 }
 
 // Keep optional legacy artwork separate from the mandatory static exercise resources.
-val syncLocalWorkoutArtwork by tasks.registering(Sync::class) {
-    from(rootProject.file("design-assets")) {
-        include("machines/**", "muscles/**")
+val syncLocalWorkoutArtwork by
+    tasks.registering(Sync::class) {
+        from(rootProject.file("design-assets")) { include("machines/**", "muscles/**") }
+        into(layout.buildDirectory.dir("generated/local-workout-artwork"))
     }
-    into(layout.buildDirectory.dir("generated/local-workout-artwork"))
-}
 
 android {
     namespace = "com.myworkout"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk { version = release(36) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "com.myworkout"
@@ -35,13 +30,16 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
     // Optional local artwork is packaged for this device, never copied into version control.
     if (!providers.gradleProperty("withoutLocalArt").isPresent) {
-        sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/local-workout-artwork").get().asFile)
+        sourceSets
+            .getByName("main")
+            .assets
+            .srcDir(layout.buildDirectory.dir("generated/local-workout-artwork").get().asFile)
     }
     sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     buildFeatures { compose = true }
@@ -72,10 +70,15 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
+
 if (!providers.gradleProperty("withoutLocalArt").isPresent) {
-    tasks.matching { (it.name.startsWith("merge") && it.name.endsWith("Assets")) || it.name.contains("Lint") || it.name.startsWith("lint") }.configureEach {
-        dependsOn(syncLocalWorkoutArtwork)
-    }
+    tasks
+        .matching {
+            (it.name.startsWith("merge") && it.name.endsWith("Assets")) ||
+                it.name.contains("Lint") ||
+                it.name.startsWith("lint")
+        }
+        .configureEach { dependsOn(syncLocalWorkoutArtwork) }
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }

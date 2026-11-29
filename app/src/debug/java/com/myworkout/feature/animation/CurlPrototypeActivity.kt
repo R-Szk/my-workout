@@ -13,7 +13,12 @@ import com.myworkout.ui.theme.WorkoutTheme
 class CurlPrototypeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
-        setContent { WorkoutTheme { Surface(Modifier.fillMaxSize()) { CurlPrototypeScreen(::finish) } } }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+        setContent {
+            WorkoutTheme { Surface(Modifier.fillMaxSize()) { CurlPrototypeScreen(::finish) } }
+        }
     }
 }

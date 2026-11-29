@@ -16,14 +16,25 @@ class SessionControllerTest {
     private lateinit var db: AppDatabase
     private lateinit var controller: SessionController
 
-    @Before fun setup() = runBlocking {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
+    @Before
+    fun setup() = runBlocking {
+        db =
+            Room.inMemoryDatabaseBuilder(
+                    ApplicationProvider.getApplicationContext(),
+                    AppDatabase::class.java,
+                )
+                .build()
         WorkoutRepository(db).seedIfEmpty()
         controller = SessionController(db)
     }
-    @After fun close() { db.close() }
 
-    @Test fun startSnapshotsMenuAndReturnsExistingUnfinishedSession() = runBlocking {
+    @After
+    fun close() {
+        db.close()
+    }
+
+    @Test
+    fun startSnapshotsMenuAndReturnsExistingUnfinishedSession() = runBlocking {
         val id = controller.start(1)
         assertEquals(id, controller.start(2))
         val workout = controller.resumeActive()!!
@@ -31,13 +42,16 @@ class SessionControllerTest {
         assertEquals(5, workout.exercises.size)
         assertEquals("チェストプレス", workout.exercises.first().exercise.machineName)
         db.openHelper.writableDatabase.execSQL("UPDATE machines SET name = '変更後' WHERE id = 1")
-        db.openHelper.writableDatabase.execSQL("UPDATE routine_exercises SET targetSets = 9 WHERE routineId = 1")
+        db.openHelper.writableDatabase.execSQL(
+            "UPDATE routine_exercises SET targetSets = 9 WHERE routineId = 1"
+        )
         val snapshot = controller.resumeActive()!!.exercises.first().exercise
         assertEquals("チェストプレス", snapshot.machineName)
         assertEquals(3, snapshot.targetSets)
     }
 
-    @Test fun recordsEachIntentOnceButAllowsIdenticalConsecutiveSets() = runBlocking {
+    @Test
+    fun recordsEachIntentOnceButAllowsIdenticalConsecutiveSets() = runBlocking {
         controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         val first = controller.completeSet(exercise, 20.0, 10, "tap-1")
@@ -50,16 +64,26 @@ class SessionControllerTest {
         assertEquals(10, sets.first().reps)
     }
 
-    @Test fun concurrentStartAndSaveRequestsAreSerialized() = runBlocking {
-        val starts = (1..2).map { async(Dispatchers.Default) { SessionController(db).start(1) } }.awaitAll()
+    @Test
+    fun concurrentStartAndSaveRequestsAreSerialized() = runBlocking {
+        val starts =
+            (1..2).map { async(Dispatchers.Default) { SessionController(db).start(1) } }.awaitAll()
         assertEquals(starts.first(), starts.last())
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
-        val saves = (1..2).map { async(Dispatchers.Default) { SessionController(db).completeSet(exercise, 2.5, 1, "same-intent") } }.awaitAll()
+        val saves =
+            (1..2)
+                .map {
+                    async(Dispatchers.Default) {
+                        SessionController(db).completeSet(exercise, 2.5, 1, "same-intent")
+                    }
+                }
+                .awaitAll()
         assertEquals(saves.first(), saves.last())
         assertEquals(1, controller.resumeActive()!!.exercises.first().sets.size)
     }
 
-    @Test fun undoIsIdempotentAndNextSetDoesNotOverwriteRemainingRecords() = runBlocking {
+    @Test
+    fun undoIsIdempotentAndNextSetDoesNotOverwriteRemainingRecords() = runBlocking {
         controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         val first = controller.completeSet(exercise, 20.0, 10)
@@ -72,7 +96,8 @@ class SessionControllerTest {
         assertEquals(listOf(2, 3), sets.map { it.sequence })
     }
 
-    @Test fun pauseAndRecreateControllerPreserveRecordsAndCurrentExercise() = runBlocking {
+    @Test
+    fun pauseAndRecreateControllerPreserveRecordsAndCurrentExercise() = runBlocking {
         val session = controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         controller.completeSet(exercise, 27.5, 11)
@@ -86,7 +111,8 @@ class SessionControllerTest {
         assertEquals(SessionStatus.ACTIVE, controller.resumeActive()!!.session.status)
     }
 
-    @Test fun previousCompletedSessionIsSuggestionOnlyAndSharedAcrossMenus() = runBlocking {
+    @Test
+    fun previousCompletedSessionIsSuggestionOnlyAndSharedAcrossMenus() = runBlocking {
         val old = controller.start(1)
         val lateral = controller.resumeActive()!!.exercises[3].exercise.id
         controller.completeSet(lateral, 12.5, 12)
@@ -101,7 +127,8 @@ class SessionControllerTest {
         assertTrue(SessionController(db).resumeActive()!!.exercises.all { it.sets.isEmpty() })
     }
 
-    @Test fun finishKeepsRecordsAndRejectsFurtherMutations() = runBlocking {
+    @Test
+    fun finishKeepsRecordsAndRejectsFurtherMutations() = runBlocking {
         val id = controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         val record = controller.completeSet(exercise, 20.0, 10)
@@ -115,7 +142,8 @@ class SessionControllerTest {
         assertTrue(controller.start(2) != id)
     }
 
-    @Test fun invalidInputsAndUnknownIdsLeaveDatabaseUnchanged() = runBlocking {
+    @Test
+    fun invalidInputsAndUnknownIdsLeaveDatabaseUnchanged() = runBlocking {
         expectInvalid { controller.start(999) }
         assertNull(controller.resumeActive())
         val id = controller.start(1)
@@ -131,7 +159,8 @@ class SessionControllerTest {
         assertEquals(1, controller.resumeActive()!!.exercises.first().sets.size)
     }
 
-    @Test fun editFirstSetKeepsOrderIdentityAndOtherSets() = runBlocking {
+    @Test
+    fun editFirstSetKeepsOrderIdentityAndOtherSets() = runBlocking {
         val session = controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         repeat(3) { controller.completeSet(exercise, 20.0 + it * 2.5, 10 - it) }
@@ -146,7 +175,8 @@ class SessionControllerTest {
         assertEquals(after, controller.resumeActive()!!.exercises.first().sets)
     }
 
-    @Test fun invalidOrInactiveSetEditsDoNotChangeRecords() = runBlocking {
+    @Test
+    fun invalidOrInactiveSetEditsDoNotChangeRecords() = runBlocking {
         val session = controller.start(1)
         val exercise = controller.resumeActive()!!.exercises.first().exercise.id
         val id = controller.completeSet(exercise, 20.0, 10)
@@ -165,6 +195,9 @@ class SessionControllerTest {
     }
 
     private suspend fun expectInvalid(action: suspend () -> Unit) {
-        try { action(); fail("Expected validation failure") } catch (_: IllegalArgumentException) { }
+        try {
+            action()
+            fail("Expected validation failure")
+        } catch (_: IllegalArgumentException) {}
     }
 }

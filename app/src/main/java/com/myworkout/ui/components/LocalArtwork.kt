@@ -15,18 +15,35 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun LocalArtwork(path: String?, description: String, modifier: Modifier = Modifier, fallback: @Composable () -> Unit) {
+fun LocalArtwork(
+    path: String?,
+    description: String,
+    modifier: Modifier = Modifier,
+    fallback: @Composable () -> Unit,
+) {
     val context = LocalContext.current
-    val bitmap by produceState<ImageBitmap?>(null, path) {
-        value = withContext(Dispatchers.IO) {
-            if (path == null || path.startsWith('/') || path.split('/').contains("..")) null
-            else runCatching {
-                context.assets.open(path).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-            }.getOrNull()
+    val bitmap by
+        produceState<ImageBitmap?>(null, path) {
+            value =
+                withContext(Dispatchers.IO) {
+                    if (path == null || path.startsWith('/') || path.split('/').contains("..")) null
+                    else
+                        runCatching {
+                                context.assets.open(path).use {
+                                    BitmapFactory.decodeStream(it)?.asImageBitmap()
+                                }
+                            }
+                            .getOrNull()
+                }
         }
-    }
     Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
-        if (bitmap != null) Image(bitmap!!, description, Modifier.fillMaxSize().background(Color.White), contentScale = ContentScale.Fit)
+        if (bitmap != null)
+            Image(
+                bitmap!!,
+                description,
+                Modifier.fillMaxSize().background(Color.White),
+                contentScale = ContentScale.Fit,
+            )
         else fallback()
     }
 }

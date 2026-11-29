@@ -12,7 +12,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CatalogLaunchTest {
-    @Test fun launchShowsBothMenusFromLocalDatabase() {
+    @Test
+    fun launchShowsBothMenusFromLocalDatabase() {
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         ActivityScenario.launch(MainActivity::class.java).use {
             assertTrue(device.wait(Until.hasObject(By.text("A：胸・肩・二の腕")), 10_000))

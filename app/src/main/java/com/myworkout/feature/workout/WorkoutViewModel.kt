@@ -1,13 +1,13 @@
 package com.myworkout.feature.workout
 
 import android.app.Application
-import androidx.lifecycle.SavedStateHandle
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.myworkout.data.*
-import com.myworkout.data.Machine
 import com.myworkout.data.AppDatabase
+import com.myworkout.data.Machine
 import com.myworkout.data.WorkoutRepository
 import com.myworkout.domain.ActiveWorkout
 import com.myworkout.domain.SessionController
@@ -29,7 +29,8 @@ data class WorkoutUiState(
     val summaryId: Long? = null,
 )
 
-class WorkoutViewModel(application: Application, private val savedState: SavedStateHandle) : AndroidViewModel(application) {
+class WorkoutViewModel(application: Application, private val savedState: SavedStateHandle) :
+    AndroidViewModel(application) {
     private val database = AppDatabase.getInstance(application)
     private val controller = SessionController(database)
     private val editor = SessionExerciseEditor(database)
@@ -37,12 +38,15 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
     private var lastSaveIntent = -1000L
     val state = mutableState.asStateFlow()
 
-    init { reload() }
+    init {
+        reload()
+    }
 
     fun reload() = perform {
         val repository = WorkoutRepository(database)
         repository.prepareHome()
-        mutableState.value = mutableState.value.copy(machines = repository.observeMachines().first())
+        mutableState.value =
+            mutableState.value.copy(machines = repository.observeMachines().first())
     }
 
     fun start(routineId: Long) = perform {
@@ -54,7 +58,8 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
     fun switchRoutine(expectedSessionId: Long, routineId: Long) = perform {
         controller.finishAndStart(expectedSessionId, routineId)
         savedState["summaryId"] = null
-        mutableState.value = mutableState.value.copy(showWorkout = true, summaryId = null, message = null)
+        mutableState.value =
+            mutableState.value.copy(showWorkout = true, summaryId = null, message = null)
     }
 
     fun resume() = perform {
@@ -69,7 +74,11 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
 
     fun move(delta: Int) = perform {
         val active = requireNotNull(mutableState.value.active)
-        controller.moveTo(active.session.id, active.session.currentPosition + delta, endCurrent = delta > 0)
+        controller.moveTo(
+            active.session.id,
+            active.session.currentPosition + delta,
+            endCurrent = delta > 0,
+        )
     }
 
     fun moveExercise(exerciseId: Long, targetExerciseId: Long) = perform {
@@ -84,7 +93,9 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
     }
 
     fun skip(exerciseId: Long) = perform { editor.skip(exerciseId) }
+
     fun restore(exerciseId: Long) = perform { editor.restore(exerciseId) }
+
     fun addMachine(machineId: Long) = perform {
         editor.add(requireNotNull(mutableState.value.active).session.id, machineId)
     }
@@ -95,10 +106,19 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
         controller.moveTo(active.session.id, index)
     }
 
-    fun chooseVisual(exerciseId: Long, key: String) = perform { controller.chooseVisual(exerciseId, key) }
-    fun showSummary(id: Long) { savedState["summaryId"] = id; mutableState.value = mutableState.value.copy(summaryId = id) }
+    fun chooseVisual(exerciseId: Long, key: String) = perform {
+        controller.chooseVisual(exerciseId, key)
+    }
+
+    fun showSummary(id: Long) {
+        savedState["summaryId"] = id
+        mutableState.value = mutableState.value.copy(summaryId = id)
+    }
+
     fun deleteWorkoutHistory(id: Long, onDeleted: () -> Unit) = perform {
-        require(WorkoutHistoryRepository(database).deleteCompleted(id)) { "記録を削除できませんでした。履歴を確認してください。" }
+        require(WorkoutHistoryRepository(database).deleteCompleted(id)) {
+            "記録を削除できませんでした。履歴を確認してください。"
+        }
         if (mutableState.value.summaryId == id) {
             savedState["summaryId"] = null
             mutableState.value = mutableState.value.copy(summaryId = null)
@@ -107,24 +127,41 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
         onDeleted()
     }
 
-    fun closeSummary() { savedState["summaryId"] = null; mutableState.value = mutableState.value.copy(summaryId = null) }
+    fun closeSummary() {
+        savedState["summaryId"] = null
+        mutableState.value = mutableState.value.copy(summaryId = null)
+    }
 
     fun completeSet(exerciseId: Long, weight: String, reps: String, requestId: String) {
         if (mutableState.value.busy) return
-        val exercise = mutableState.value.active?.exercises?.find { it.exercise.id == exerciseId }?.exercise ?: return
-        val parsed = try { parseInput(exercise, weight, reps) } catch (error: IllegalArgumentException) {
-            mutableState.value = mutableState.value.copy(error = error.message); return
-        }
+        val exercise =
+            mutableState.value.active?.exercises?.find { it.exercise.id == exerciseId }?.exercise
+                ?: return
+        val parsed =
+            try {
+                parseInput(exercise, weight, reps)
+            } catch (error: IllegalArgumentException) {
+                mutableState.value = mutableState.value.copy(error = error.message)
+                return
+            }
         val now = SystemClock.elapsedRealtime()
         if (now - lastSaveIntent < 600) return
         lastSaveIntent = now
         perform { controller.completeSet(exerciseId, parsed.first, parsed.second, requestId) }
     }
 
-    fun clearError() { mutableState.value = mutableState.value.copy(error = null) }
+    fun clearError() {
+        mutableState.value = mutableState.value.copy(error = null)
+    }
 
     fun updateSet(setId: Long, weight: String, reps: String, onSaved: () -> Unit) = perform {
-        val exercise = requireNotNull(mutableState.value.active?.exercises?.find { item -> item.sets.any { it.id == setId } }?.exercise)
+        val exercise =
+            requireNotNull(
+                mutableState.value.active
+                    ?.exercises
+                    ?.find { item -> item.sets.any { it.id == setId } }
+                    ?.exercise
+            )
         val parsed = parseInput(exercise, weight, reps)
         controller.updateSet(setId, parsed.first, parsed.second)
         onSaved()
@@ -140,11 +177,20 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
         val recorded = controller.finish(id)
         val summaryId = id.takeIf { recorded }
         savedState["summaryId"] = summaryId
-        mutableState.value = mutableState.value.copy(showWorkout = false, active = null, summaryId = summaryId,
-            message = if(recorded) "トレーニングを保存して終了しました。" else "セットが未記録のため、記録を残さず終了しました。")
+        mutableState.value =
+            mutableState.value.copy(
+                showWorkout = false,
+                active = null,
+                summaryId = summaryId,
+                message = if (recorded) "トレーニングを保存して終了しました。" else "セットが未記録のため、記録を残さず終了しました。",
+            )
     }
 
-    private fun parseInput(exercise: SessionExercise, weight: String, reps: String): Pair<Double?,Int> {
+    private fun parseInput(
+        exercise: SessionExercise,
+        weight: String,
+        reps: String,
+    ): Pair<Double?, Int> {
         val bodyweight = VisualCatalog.loadTypeFor(exercise) == LoadType.BODYWEIGHT
         val count = reps.trim().toIntOrNull()
         if (bodyweight) {
@@ -164,15 +210,22 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
         else {
             val repo = WorkoutRepository(database)
             repo.prepareHome()
-            val routine = repo.observeHomeRoutines().first().first { it.routine.catalogKey == "home.${item.menu}" }
+            val routine =
+                repo.observeHomeRoutines().first().first {
+                    it.routine.catalogKey == "home.${item.menu}"
+                }
             val id = controller.start(routine.routine.id)
-            controller.moveTo(id, routine.exercises.indexOfFirst { it.machine.visualKey == item.visualKey })
+            controller.moveTo(
+                id,
+                routine.exercises.indexOfFirst { it.machine.visualKey == item.visualKey },
+            )
         }
         mutableState.value = mutableState.value.copy(showWorkout = true, message = null)
     }
 
     private fun perform(action: suspend () -> Unit) {
-        // Set synchronously before launching so two callbacks in the same frame cannot queue writes.
+        // Set synchronously before launching so two callbacks in the same frame cannot queue
+        // writes.
         if (mutableState.value.busy) return
         mutableState.value = mutableState.value.copy(busy = true, error = null)
         viewModelScope.launch {
@@ -182,7 +235,8 @@ class WorkoutViewModel(application: Application, private val savedState: SavedSt
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: IllegalArgumentException) {
-                mutableState.value = mutableState.value.copy(error = exception.message ?: "入力内容を確認してください。")
+                mutableState.value =
+                    mutableState.value.copy(error = exception.message ?: "入力内容を確認してください。")
             } catch (_: Exception) {
                 mutableState.value = mutableState.value.copy(error = "保存・読み込みに失敗しました。再度操作してください。")
             } finally {

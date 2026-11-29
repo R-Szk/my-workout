@@ -18,10 +18,21 @@ data class Routine(@PrimaryKey val id: Long, val name: String, val catalogKey: S
 @Entity(
     tableName = "routine_exercises",
     primaryKeys = ["routineId", "position"],
-    foreignKeys = [
-        ForeignKey(entity = Routine::class, parentColumns = ["id"], childColumns = ["routineId"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(entity = Machine::class, parentColumns = ["id"], childColumns = ["machineId"], onDelete = ForeignKey.RESTRICT),
-    ],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = Routine::class,
+                parentColumns = ["id"],
+                childColumns = ["routineId"],
+                onDelete = ForeignKey.CASCADE,
+            ),
+            ForeignKey(
+                entity = Machine::class,
+                parentColumns = ["id"],
+                childColumns = ["machineId"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
     indices = [Index("machineId")],
 )
 data class RoutineExercise(
@@ -44,8 +55,17 @@ data class RoutineWithExercises(
     val exercises: List<ExerciseWithMachine>,
 )
 
-enum class SessionStatus { ACTIVE, PAUSED, COMPLETED }
-enum class ExerciseStatus { PENDING, SKIPPED, ENDED }
+enum class SessionStatus {
+    ACTIVE,
+    PAUSED,
+    COMPLETED,
+}
+
+enum class ExerciseStatus {
+    PENDING,
+    SKIPPED,
+    ENDED,
+}
 
 @Entity(tableName = "workout_sessions", indices = [Index(value = ["activeSlot"], unique = true)])
 data class WorkoutSession(
@@ -65,7 +85,15 @@ data class WorkoutSession(
 
 @Entity(
     tableName = "session_exercises",
-    foreignKeys = [ForeignKey(entity = WorkoutSession::class, parentColumns = ["id"], childColumns = ["sessionId"], onDelete = ForeignKey.CASCADE)],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = WorkoutSession::class,
+                parentColumns = ["id"],
+                childColumns = ["sessionId"],
+                onDelete = ForeignKey.CASCADE,
+            )
+        ],
     indices = [Index(value = ["sessionId", "position"], unique = true)],
 )
 data class SessionExercise(
@@ -84,8 +112,20 @@ data class SessionExercise(
 
 @Entity(
     tableName = "set_records",
-    foreignKeys = [ForeignKey(entity = SessionExercise::class, parentColumns = ["id"], childColumns = ["sessionExerciseId"], onDelete = ForeignKey.CASCADE)],
-    indices = [Index(value = ["sessionExerciseId", "sequence"], unique = true), Index(value = ["requestId"], unique = true)],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = SessionExercise::class,
+                parentColumns = ["id"],
+                childColumns = ["sessionExerciseId"],
+                onDelete = ForeignKey.CASCADE,
+            )
+        ],
+    indices =
+        [
+            Index(value = ["sessionExerciseId", "sequence"], unique = true),
+            Index(value = ["requestId"], unique = true),
+        ],
 )
 data class SetRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -101,6 +141,7 @@ data class ExerciseHistory(
     @Embedded val exercise: SessionExercise,
     @Relation(parentColumn = "id", entityColumn = "sessionExerciseId") val sets: List<SetRecord>,
 )
+
 data class WorkoutHistory(
     @Embedded val session: WorkoutSession,
     @Relation(entity = SessionExercise::class, parentColumn = "id", entityColumn = "sessionId")

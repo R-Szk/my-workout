@@ -13,9 +13,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ThemeSettingsFlowTest {
-    @Test fun explicitThemesSurviveRelaunchAndSystemModeUsesDeviceTheme() {
+    @Test
+    fun explicitThemesSurviveRelaunchAndSystemModeUsesDeviceTheme() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val preferences = instrumentation.targetContext.getSharedPreferences("workout_settings", Context.MODE_PRIVATE)
+        val preferences =
+            instrumentation.targetContext.getSharedPreferences(
+                "workout_settings",
+                Context.MODE_PRIVATE,
+            )
         val original = preferences.getString("theme_mode", null)
         val actions = UiActions(UiDevice.getInstance(instrumentation))
         fun assertBars(scenario: ActivityScenario<MainActivity>, light: Boolean) {
@@ -46,7 +51,9 @@ class ThemeSettingsFlowTest {
                 actions.click("設定")
                 actions.click("システム設定に合わせる")
                 actions.click("閉じる")
-                val night = instrumentation.targetContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                val night =
+                    instrumentation.targetContext.resources.configuration.uiMode and
+                        Configuration.UI_MODE_NIGHT_MASK
                 assertBars(scenario, light = night != Configuration.UI_MODE_NIGHT_YES)
             }
         } finally {

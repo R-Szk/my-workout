@@ -10,14 +10,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.myworkout.feature.guide.ExerciseGuideScreen
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.myworkout.feature.catalog.*
+import com.myworkout.feature.guide.ExerciseGuideScreen
 import com.myworkout.feature.home.HomeScreen
 import com.myworkout.feature.summary.*
 import com.myworkout.feature.workout.*
@@ -34,41 +34,72 @@ class MainActivity : ComponentActivity() {
         setContent {
             var themeMode by remember { mutableStateOf(initialMode) }
             var showThemeSettings by rememberSaveable { mutableStateOf(false) }
-            val dark = when (themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val dark =
+                when (themeMode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
             SideEffect {
-                val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
+                val bars =
+                    if (dark) SystemBarStyle.dark(Color.TRANSPARENT)
                     else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             WorkoutTheme(dark = dark) {
                 var showGuide by rememberSaveable { mutableStateOf(false) }
-                val screenState=rememberSaveableStateHolder()
-                val catalog:CatalogViewModel=viewModel()
+                val screenState = rememberSaveableStateHolder()
+                val catalog: CatalogViewModel = viewModel()
                 val catalogState by catalog.state.collectAsStateWithLifecycle()
-                val workout:WorkoutViewModel=viewModel()
+                val workout: WorkoutViewModel = viewModel()
                 val state by workout.state.collectAsStateWithLifecycle()
-                val summary:WorkoutSummaryViewModel=viewModel()
+                val summary: WorkoutSummaryViewModel = viewModel()
                 val summaryState by summary.state.collectAsStateWithLifecycle()
                 LaunchedEffect(state.summaryId) { summary.select(state.summaryId) }
-                Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.safeDrawingPadding()) {
                         when {
-                            showGuide -> ExerciseGuideScreen(onRecord={ exercise -> workout.startHomeExercise(exercise);showGuide=false },hasActive=state.active!=null) { showGuide = false }
-                            state.showWorkout && state.active!=null -> WorkoutScreen(state,workout)
-                            state.summaryId!=null -> {
-                                val report=summaryState.summary
-                                if(report!=null && report.history.session.id==state.summaryId) WorkoutSummaryScreen(report,workout::closeSummary)
-                                else Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.Center) {
-                                    if(summaryState.error) Text("記録を読み込めませんでした。") else CircularProgressIndicator()
-                                    TextButton(onClick=summary::retry){Text("再読み込み")}
-                                    TextButton(onClick=workout::closeSummary){Text("ホームへ")}
+                            showGuide ->
+                                ExerciseGuideScreen(
+                                    onRecord = { exercise ->
+                                        workout.startHomeExercise(exercise)
+                                        showGuide = false
+                                    },
+                                    hasActive = state.active != null,
+                                ) {
+                                    showGuide = false
                                 }
+                            state.showWorkout && state.active != null ->
+                                WorkoutScreen(state, workout)
+                            state.summaryId != null -> {
+                                val report = summaryState.summary
+                                if (report != null && report.history.session.id == state.summaryId)
+                                    WorkoutSummaryScreen(report, workout::closeSummary)
+                                else
+                                    Column(
+                                        Modifier.fillMaxSize().padding(24.dp),
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        if (summaryState.error) Text("記録を読み込めませんでした。")
+                                        else CircularProgressIndicator()
+                                        TextButton(onClick = summary::retry) { Text("再読み込み") }
+                                        TextButton(onClick = workout::closeSummary) { Text("ホームへ") }
+                                    }
                             }
-                            else -> screenState.SaveableStateProvider("home") { HomeScreen(catalogState,state,workout,catalog::load,summaryState.history,summaryState.error,summary::retry,onOpenGuide={ showGuide = true },onOpenSettings={ showThemeSettings = true }) }
+                            else ->
+                                screenState.SaveableStateProvider("home") {
+                                    HomeScreen(
+                                        catalogState,
+                                        state,
+                                        workout,
+                                        catalog::load,
+                                        summaryState.history,
+                                        summaryState.error,
+                                        summary::retry,
+                                        onOpenGuide = { showGuide = true },
+                                        onOpenSettings = { showThemeSettings = true },
+                                    )
+                                }
                         }
                         if (showThemeSettings) {
                             ThemeSettingsDialog(

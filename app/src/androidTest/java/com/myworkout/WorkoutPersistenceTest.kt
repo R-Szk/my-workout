@@ -19,10 +19,14 @@ import org.junit.runner.RunWith
 class WorkoutPersistenceTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
-    @Test fun reopenRestoresSavedSetsPositionAndPauseWithoutDuplicate() = runBlocking {
+    @Test
+    fun reopenRestoresSavedSetsPositionAndPauseWithoutDuplicate() = runBlocking {
         val name = "workout-persistence-test.db"
         context.deleteDatabase(name)
-        var db = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(AppDatabase.MIGRATION_4_5).build()
+        var db =
+            Room.databaseBuilder(context, AppDatabase::class.java, name)
+                .addMigrations(AppDatabase.MIGRATION_4_5)
+                .build()
         try {
             WorkoutRepository(db).seedIfEmpty()
             val controller = SessionController(db)
@@ -32,7 +36,10 @@ class WorkoutPersistenceTest {
             controller.moveTo(sessionId, 1)
             controller.pause(sessionId)
             db.close()
-            db = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(AppDatabase.MIGRATION_4_5).build()
+            db =
+                Room.databaseBuilder(context, AppDatabase::class.java, name)
+                    .addMigrations(AppDatabase.MIGRATION_4_5)
+                    .build()
             val restored = SessionController(db)
             val workout = restored.resumeActive()!!
             assertEquals(sessionId, workout.session.id)
@@ -45,17 +52,32 @@ class WorkoutPersistenceTest {
             assertEquals(1, restored.resumeActive()!!.exercises.first().sets.size)
             restored.finish(sessionId)
             db.close()
-            db = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(AppDatabase.MIGRATION_4_5).build()
+            db =
+                Room.databaseBuilder(context, AppDatabase::class.java, name)
+                    .addMigrations(AppDatabase.MIGRATION_4_5)
+                    .build()
             assertNull(SessionController(db).resumeActive())
             assertEquals(1, db.workoutSessionDao().records(exerciseId).size)
-        } finally { db.close(); context.deleteDatabase(name) }
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
     }
 
-    @Test fun migrationFromStageOnePreservesEditedCatalogAndAddsWorkoutTables() = runBlocking {
+    @Test
+    fun migrationFromStageOnePreservesEditedCatalogAndAddsWorkoutTables() = runBlocking {
         val name = "workout-migration-test.db"
         context.deleteDatabase(name)
-        val schema = JSONObject(InstrumentationRegistry.getInstrumentation().context.assets
-            .open("com.myworkout.data.AppDatabase/1.json").bufferedReader().use { it.readText() }).getJSONObject("database")
+        val schema =
+            JSONObject(
+                    InstrumentationRegistry.getInstrumentation()
+                        .context
+                        .assets
+                        .open("com.myworkout.data.AppDatabase/1.json")
+                        .bufferedReader()
+                        .use { it.readText() }
+                )
+                .getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null).use { old ->
             val entities = schema.getJSONArray("entities")
             for (index in 0 until entities.length()) {
@@ -63,7 +85,12 @@ class WorkoutPersistenceTest {
                 val table = entity.getString("tableName")
                 old.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
                 val indices = entity.optJSONArray("indices")
-                for (i in 0 until (indices?.length() ?: 0)) old.execSQL(indices!!.getJSONObject(i).getString("createSql").replace("\${TABLE_NAME}", table))
+                for (i in 0 until (indices?.length() ?: 0)) old.execSQL(
+                    indices!!
+                        .getJSONObject(i)
+                        .getString("createSql")
+                        .replace("\${TABLE_NAME}", table)
+                )
             }
             val queries = schema.getJSONArray("setupQueries")
             for (i in 0 until queries.length()) old.execSQL(queries.getString(i))
@@ -72,7 +99,10 @@ class WorkoutPersistenceTest {
             old.execSQL("INSERT INTO routine_exercises VALUES (1, 1, 0, 2, 8)")
             old.version = 1
         }
-        val db = Room.databaseBuilder(context, AppDatabase::class.java, name).addMigrations(AppDatabase.MIGRATION_4_5).build()
+        val db =
+            Room.databaseBuilder(context, AppDatabase::class.java, name)
+                .addMigrations(AppDatabase.MIGRATION_4_5)
+                .build()
         try {
             WorkoutRepository(db).seedIfEmpty()
             val routine = WorkoutRepository(db).observeRoutine(1).first()!!
@@ -85,6 +115,9 @@ class WorkoutPersistenceTest {
             assertEquals(8, exercise.targetReps)
             controller.completeSet(exercise.id, 10.0, 8)
             assertEquals(1, controller.resumeActive()!!.exercises.single().sets.size)
-        } finally { db.close(); context.deleteDatabase(name) }
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
     }
 }

@@ -27,42 +27,114 @@ fun CurlPrototypeScreen(onClose: () -> Unit) {
     BackHandler { onClose() }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val compact = maxHeight < 420.dp
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
                 Column(Modifier.weight(1f)) {
-                    if (!compact) Text("自宅トレーニング · 動作の試作", style = MaterialTheme.typography.labelMedium, color = turquoise)
-                    Text("ダンベルカール", style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!compact)
+                        Text(
+                            "自宅トレーニング · 動作の試作",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = turquoise,
+                        )
+                    Text(
+                        "ダンベルカール",
+                        style =
+                            if (compact) MaterialTheme.typography.titleLarge
+                            else MaterialTheme.typography.headlineMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text("閉じる") }
+                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("閉じる")
+                }
             }
-            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Card(Modifier.weight(2.5f).fillMaxHeight()) {
-                    ExerciseAnimation(paused, { paused = !paused }, Modifier.fillMaxSize().padding(4.dp))
+                    ExerciseAnimation(
+                        paused,
+                        { paused = !paused },
+                        Modifier.fillMaxSize().padding(4.dp),
+                    )
                 }
-                Card(Modifier.weight(1f).fillMaxHeight().clickable { muscles = true }.semantics { contentDescription = "鍛えるところの拡大" }) {
-                    Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                Card(
+                    Modifier.weight(1f)
+                        .fillMaxHeight()
+                        .clickable { muscles = true }
+                        .semantics { contentDescription = "鍛えるところの拡大" }
+                ) {
+                    Column(
+                        Modifier.fillMaxSize().padding(8.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    ) {
                         if (!compact) Text("鍛えるところ", style = MaterialTheme.typography.labelSmall)
-                        BodyMap(targets, Modifier.weight(1f).fillMaxWidth(), primaryColor = turquoise)
+                        BodyMap(
+                            targets,
+                            Modifier.weight(1f).fillMaxWidth(),
+                            primaryColor = turquoise,
+                        )
                         Text("力こぶ", style = MaterialTheme.typography.labelMedium, color = turquoise)
                         Text("正面／背面", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
             Text("肘は体の横で動かさず、ゆっくり上げ下げ。", style = MaterialTheme.typography.bodyMedium)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("1往復 約2.5秒", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "1往復 約2.5秒",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 TextButton(onClick = { details = true }) { Text("フォームのコツ") }
             }
-            Button(onClick = { paused = !paused }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Button(
+                onClick = { paused = !paused },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
                 Text(if (paused) "再生する" else "一時停止")
             }
         }
     }
-    if (details) AlertDialog(onDismissRequest = { details = false }, title = { Text("フォームのコツ") },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text("手のひらを前に向け、肘を体の横に保ちます。肩や体を振らずに持ち上げ、ゆっくり戻しましょう。\n\nイラストをタップしても停止・再開できます。動作と見た目を確認する試作のため、この画面では記録しません。")
-        } }, confirmButton = { TextButton(onClick = { details = false }) { Text("閉じる") } })
-    if (muscles) AlertDialog(onDismissRequest = { muscles = false }, title = { Text("力こぶを使う運動") },
-        text = { Column { BodyMap(targets, Modifier.fillMaxWidth().height(280.dp), primaryColor = turquoise); Text("色のついたところ：上腕二頭筋\nグレー：その他の部位") } },
-        confirmButton = { TextButton(onClick = { muscles = false }) { Text("閉じる") } })
+    if (details)
+        AlertDialog(
+            onDismissRequest = { details = false },
+            title = { Text("フォームのコツ") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        "手のひらを前に向け、肘を体の横に保ちます。肩や体を振らずに持ち上げ、ゆっくり戻しましょう。\n\nイラストをタップしても停止・再開できます。動作と見た目を確認する試作のため、この画面では記録しません。"
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { details = false }) { Text("閉じる") } },
+        )
+    if (muscles)
+        AlertDialog(
+            onDismissRequest = { muscles = false },
+            title = { Text("力こぶを使う運動") },
+            text = {
+                Column {
+                    BodyMap(
+                        targets,
+                        Modifier.fillMaxWidth().height(280.dp),
+                        primaryColor = turquoise,
+                    )
+                    Text("色のついたところ：上腕二頭筋\nグレー：その他の部位")
+                }
+            },
+            confirmButton = { TextButton(onClick = { muscles = false }) { Text("閉じる") } },
+        )
 }

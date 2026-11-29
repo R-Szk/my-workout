@@ -25,12 +25,17 @@ internal enum class ThemeMode(val label: String) {
     DARK("ダーク");
 
     companion object {
-        fun fromPreference(value: String?): ThemeMode = entries.firstOrNull { it.name == value } ?: SYSTEM
+        fun fromPreference(value: String?): ThemeMode =
+            entries.firstOrNull { it.name == value } ?: SYSTEM
     }
 }
 
 @Composable
-internal fun ThemeSettingsDialog(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
+internal fun ThemeSettingsDialog(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("テーマ") },
@@ -38,11 +43,13 @@ internal fun ThemeSettingsDialog(selected: ThemeMode, onSelect: (ThemeMode) -> U
             Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 for (mode in ThemeMode.entries) {
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                            selected = mode == selected,
-                            onClick = { onSelect(mode) },
-                            role = Role.RadioButton,
-                        ),
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = mode == selected,
+                                onClick = { onSelect(mode) },
+                                role = Role.RadioButton,
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

@@ -12,12 +12,13 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class WorkoutFlowTest {
-    @Test fun savePauseRecreateResumeUndoAndFinish() {
+    @Test
+    fun savePauseRecreateResumeUndoAndFinish() {
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         LegacyUiFixture.ensure()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val actions = UiActions(device)
-            fun click(text:String) = actions.click(text)
+            fun click(text: String) = actions.click(text)
             click("マシントレーニング")
             click("トレーニング開始")
             assertTrue(device.wait(Until.hasObject(By.text("チェストプレス")), 10_000))
@@ -26,7 +27,9 @@ class WorkoutFlowTest {
             fields[0].text = "0.0"
             fields[1].text = "10"
             click("1セット完了")
-            assertTrue(device.wait(Until.hasObject(By.text("重量は0より大きい数値、回数は1以上の整数を入力してください。")), 5_000))
+            assertTrue(
+                device.wait(Until.hasObject(By.text("重量は0より大きい数値、回数は1以上の整数を入力してください。")), 5_000)
+            )
             assertTrue(device.hasObject(By.text("記録済み：0セット")))
             val validFields = device.findObjects(By.clazz("android.widget.EditText"))
             validFields[0].text = "25"

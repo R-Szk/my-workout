@@ -19,7 +19,10 @@ fun ExercisePicker(machines: List<Machine>, onSelect: (Long) -> Unit, onDismiss:
                 Text("末尾に追加します。目標は同じメニューの設定、未登録なら2セット・10回です。")
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(machines, key = { it.id }) { machine ->
-                        TextButton(onClick = { onSelect(machine.id) }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(
+                            onClick = { onSelect(machine.id) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
                             Text(machine.name, Modifier.fillMaxWidth())
                         }
                     }
